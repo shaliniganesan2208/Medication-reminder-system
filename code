@@ -1,0 +1,50 @@
+CREATE DATABASE IF NOT EXISTS medication_db;
+USE medication_db;
+
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE medicines (
+    medicine_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    medicine_name VARCHAR(100) NOT NULL,
+    dosage VARCHAR(50) NOT NULL,
+    frequency VARCHAR(50) NOT NULL,
+    reminder_time TIME NOT NULL,
+    start_date DATE,
+    end_date DATE,
+    notes TEXT,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+CREATE TABLE reminder_history (
+    history_id INT AUTO_INCREMENT PRIMARY KEY,
+    medicine_id INT,
+    reminder_date DATE,
+    reminder_time TIME,
+    status ENUM('Taken','Missed','Pending') DEFAULT 'Pending',
+    FOREIGN KEY (medicine_id) REFERENCES medicines(medicine_id) ON DELETE CASCADE
+);
+
+INSERT INTO users(full_name,email,password)
+VALUES
+('Shalini','shalini@gmail.com','123456');
+
+INSERT INTO medicines
+(user_id,medicine_name,dosage,frequency,reminder_time,start_date,end_date,notes)
+VALUES
+(1,'Paracetamol','500 mg','Twice a Day','08:00:00','2026-07-28','2026-08-03','After Food'),
+(1,'Vitamin C','1 Tablet','Once a Day','09:00:00','2026-07-28','2026-08-28','Morning'),
+(1,'Amoxicillin','250 mg','Three Times a Day','13:00:00','2026-07-28','2026-08-04','Before Food');
+
+INSERT INTO reminder_history
+(medicine_id,reminder_date,reminder_time,status)
+VALUES
+(1,'2026-07-28','08:00:00','Taken'),
+(2,'2026-07-28','09:00:00','Pending'),
+(3,'2026-07-28','13:00:00','Missed');
